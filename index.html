@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Market Entry Dossier</title>
+<meta name="description" content="Beauty-industry market-entry planning — file a research dossier on any country, category, and channel." />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #141d27;
+    --paper: #EDE7D8;
+    --paper-dark: #E1D8C2;
+    --paper-line: rgba(20,29,39,0.14);
+    --brass: #9c7a3c;
+    --brass-deep: #7a5e2c;
+    --stamp-red: #9c3b2e;
+    --stamp-green: #3f6349;
+    --stamp-amber: #a97417;
+    --text: #1c2126;
+    --muted: #6b6558;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  a { color: var(--brass-deep); }
+
+  /* ---------- Header ---------- */
+
+  header.masthead {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px 24px 40px;
+    text-align: center;
+    background-image:
+      linear-gradient(var(--ink), var(--ink)),
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 22px);
+    background-blend-mode: normal;
+  }
+
+  header.masthead .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 14px;
+  }
+
+  header.masthead h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: 0.5px;
+  }
+
+  header.masthead p.tagline {
+    max-width: 560px;
+    margin: 14px auto 0;
+    color: rgba(237,231,216,0.72);
+    font-size: 1.02rem;
+  }
+
+  /* ---------- Layout ---------- */
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 100px;
+  }
+
+  .card {
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-line);
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(20,29,39,0.05);
+    padding: 32px;
+    position: relative;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--brass), var(--brass-deep));
+  }
+
+  .form-card h2 {
+    font-size: 1.3rem;
+  }
+
+  .form-card .form-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--brass-deep);
+    margin-bottom: 6px;
+  }
+
+  .form-card p.form-sub {
+    color: var(--muted);
+    margin: 8px 0 28px;
+    font-size: 0.95rem;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field.span-2 { grid-column: 1 / -1; }
+
+  .field label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  select, input[type="number"] {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 1rem;
+    padding: 11px 12px;
+    border: 1px solid var(--paper-line);
+    background: var(--paper);
+    color: var(--text);
+    border-radius: 2px;
+    width: 100%;
+  }
+
+  select:focus, input:focus {
+    outline: 2px solid var(--brass);
+    outline-offset: 1px;
+  }
+
+  .price-input-wrap {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .price-prefix {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    background: var(--paper-line);
+    border: 1px solid var(--paper-line);
+    border-right: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .price-input-wrap input {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .field-note {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .field-note.currency-note {
+    font-style: normal;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+  }
+
+  button.submit {
+    margin-top: 30px;
+    width: 100%;
+    padding: 16px 20px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.95rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  button.submit:hover:not(:disabled) { background: #232f3d; }
+
+  button.submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .rate-limit-msg {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: var(--stamp-red);
+    text-align: center;
+    display: none;
+  }
+
+  .rate-limit-msg.visible { display: block; }
+
+  .quota-note {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ---------- Loading ---------- */
+
+  #loading {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .spinner {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 24px;
+    border: 3px solid var(--paper-line);
+    border-top-color: var(--brass);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #loading .loading-text {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    font-size: 0.92rem;
+    min-height: 1.4em;
+  }
+
+  /* ---------- Error ---------- */
+
+  #error-section {
+    background: var(--paper-dark);
+    border: 1px solid var(--stamp-red);
+    padding: 24px;
+    border-radius: 2px;
+  }
+
+  #error-section h3 {
+    color: var(--stamp-red);
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+  }
+
+  #error-section pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--paper);
+    border: 1px solid var(--paper-line);
+    padding: 12px;
+    font-size: 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    max-height: 200px;
+    overflow: auto;
+  }
+
+  /* ---------- Results / Exhibits ---------- */
+
+  #results { margin-top: 8px; }
+
+  .case-summary {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed var(--paper-line);
+  }
+
+  .exhibit {
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-line);
+    border-radius: 2px;
+    padding: 26px 28px;
+    margin-bottom: 18px;
+  }
+
+  .exhibit-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--brass-deep);
+    margin-bottom: 6px;
+  }
+
+  .exhibit-title {
+    font-size: 1.25rem;
+    margin-bottom: 14px;
+  }
+
+  .exhibit p { margin: 0 0 8px; }
+
+  .reasons-list, .bullet-list {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .reasons-list li, .bullet-list li {
+    margin-bottom: 6px;
+  }
+
+  .chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    background: var(--paper);
+    border: 1px solid var(--paper-line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+
+  .stamp {
+    display: inline-block;
+    border: 3px solid var(--muted);
+    color: var(--muted);
+    padding: 8px 22px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    font-size: 0.95rem;
+    border-radius: 4px;
+    transform: rotate(-5deg);
+    margin-bottom: 10px;
+  }
+
+  .stamp.risk-low { border-color: var(--stamp-green); color: var(--stamp-green); }
+  .stamp.risk-moderate { border-color: var(--stamp-amber); color: var(--stamp-amber); }
+  .stamp.risk-high { border-color: var(--stamp-red); color: var(--stamp-red); }
+
+  .risk-score-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .cac-figure {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 2.4rem;
+    color: var(--ink);
+    margin: 4px 0 10px;
+  }
+
+  .retailer-note, .cac-note {
+    margin-top: 12px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .sources-line {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--paper-line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .refile-btn {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .refile-btn:hover { background: var(--ink); color: var(--paper); }
+
+  .continue-btn {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 15px;
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    color: var(--paper);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .continue-btn:hover { background: #232f3d; }
+
+  .hidden { display: none !important; }
+
+  footer {
+    text-align: center;
+    padding: 28px 20px 40px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width: 760px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .card { padding: 24px 20px; }
+    main { padding: 28px 14px 80px; }
+    header.masthead { padding: 36px 18px 32px; }
+    select, input[type="number"] { min-height: 46px; padding: 13px 12px; }
+    button.submit, .refile-btn, .continue-btn { min-height: 48px; }
+    .cac-figure { font-size: clamp(1.6rem, 8vw, 2.4rem); }
+    .exhibit { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="eyebrow">Confidential &mdash; Prepared for Internal Review</div>
+  <h1>Market Entry Dossier</h1>
+  <p class="tagline">File the parameters. Claude researches current competitors, retailers, and regulatory context, then returns a structured go-to-market case file.</p>
+</header>
+
+<main>
+
+  <section class="card form-card" id="form-section">
+    <div class="form-eyebrow">Exhibit Request Form</div>
+    <h2>Open a New Case File</h2>
+    <p class="form-sub">Describe the launch. The dossier that comes back will research the current competitive and retail landscape for these exact parameters.</p>
+
+    <form id="dossier-form">
+      <div class="field-grid">
+
+        <div class="field">
+          <label for="country">Country</label>
+          <select id="country" required></select>
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="SPF / Sun Care">SPF / Sun Care</option>
+            <option value="Serum / Treatment">Serum / Treatment</option>
+            <option value="Moisturizer / Cream">Moisturizer / Cream</option>
+            <option value="Cleanser">Cleanser</option>
+            <option value="Color Cosmetics">Color Cosmetics</option>
+            <option value="Haircare">Haircare</option>
+          </select>
+        </div>
+
+        <div class="field span-2">
+          <label for="price">Retail Price</label>
+          <div class="price-input-wrap">
+            <span class="price-prefix" id="price-prefix">$</span>
+            <input type="number" id="price" min="0" step="0.01" placeholder="e.g. 32" required />
+          </div>
+          <div class="field-note currency-note" id="currency-note">Prices shown in US Dollars (USD).</div>
+        </div>
+
+        <div class="field span-2">
+          <label for="marketing">Marketing Style</label>
+          <select id="marketing" required></select>
+          <div class="field-note" id="marketing-note"></div>
+        </div>
+
+        <div class="field span-2">
+          <label for="distribution">Distribution Channel</label>
+          <select id="distribution" required></select>
+          <div class="field-note" id="distribution-note"></div>
+        </div>
+
+      </div>
+
+      <button type="submit" class="submit" id="submit-btn">Research &amp; File the Dossier</button>
+      <div class="rate-limit-msg" id="rate-limit-msg">You've hit today's limit for this demo &mdash; come back tomorrow!</div>
+      <div class="quota-note" id="quota-note"></div>
+    </form>
+  </section>
+
+  <section id="loading" class="hidden">
+    <div class="spinner"></div>
+    <div class="loading-text mono" id="loading-text">Searching for current competitors&hellip;</div>
+  </section>
+
+  <section id="error-section" class="hidden">
+    <h3>The Dossier Could Not Be Filed</h3>
+    <p id="error-message"></p>
+    <pre id="error-raw" class="hidden"></pre>
+    <button class="refile-btn" id="error-retry-btn" style="margin-top:16px;">Back to the Form</button>
+  </section>
+
+  <section id="results" class="hidden"></section>
+
+</main>
+
+<footer>
+  Market Entry Dossier is a portfolio demo. Research is AI-generated and should be verified before use in an actual go-to-market decision.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Reference data ----------
+
+  const COUNTRIES = [
+    { name: "Canada", currency: "CAD", symbol: "C$", label: "Canadian Dollars (CAD)" },
+    { name: "United States", currency: "USD", symbol: "$", label: "US Dollars (USD)" },
+    { name: "United Kingdom", currency: "GBP", symbol: "£", label: "British Pounds (GBP)" },
+    { name: "Germany", currency: "EUR", symbol: "€", label: "Euros (EUR)" },
+    { name: "France", currency: "EUR", symbol: "€", label: "Euros (EUR)" },
+    { name: "United Arab Emirates", currency: "AED", symbol: "AED ", label: "UAE Dirhams (AED)" },
+    { name: "Australia", currency: "AUD", symbol: "A$", label: "Australian Dollars (AUD)" },
+    { name: "South Korea", currency: "KRW", symbol: "₩", label: "South Korean Won (KRW)" }
+  ];
+
+  const MARKETING_STYLES = {
+    "Clinical / Dermatological": "Leads with dermatologist- or pharmacist-backed formulation credibility and visible ingredient science.",
+    "Clean & Natural": "Leads with ingredient transparency, sourcing, and sustainability rather than clinical proof.",
+    "Luxury / Prestige": "Leads with sensorial packaging, scarcity, and editorial storytelling over price-led messaging.",
+    "Influencer-Led / Gen Z": "Leads with short-form video, creator seeding, and fast-moving trend content.",
+    "Mass Value": "Leads with price-to-performance comparisons and broad-reach, high-frequency advertising."
+  };
+
+  const DISTRIBUTION_CHANNELS = {
+    "Pharmacy / Drugstore": "e.g. CVS, Boots, Shoppers Drug Mart — physical or online drugstore chains",
+    "Prestige Beauty Retailer": "e.g. Sephora, Ulta — specialty beauty retail with in-store consultation",
+    "Department Store": "e.g. Nordstrom, Galeries Lafayette — beauty halls inside larger department stores",
+    "DTC / Online Only": "Your own website only — no physical or third-party retail partner",
+    "Mass Retail": "e.g. Walmart, Target, Carrefour — big-box general retail"
+  };
+
+  const LOADING_MESSAGES = [
+    "Searching for current competitors…",
+    "Checking current retailer status…",
+    "Verifying regulatory requirements…",
+    "Drafting the dossier…"
+  ];
+
+  const RATE_LIMIT_KEY = "med_generation_timestamps";
+  const RATE_LIMIT_MAX = 5;
+  const RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+  // ---------- Rate limiting ----------
+  // NOTE: this is a client-side UX deterrent only, not real security — anyone
+  // can clear localStorage or use a private window to bypass it. That's an
+  // acceptable tradeoff for a portfolio demo, not a production app handling
+  // real money. Do not rely on this for actual cost control.
+
+  function getRecentGenerations() {
+    let raw;
+    try {
+      raw = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || "[]");
+    } catch {
+      raw = [];
+    }
+    const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
+    return Array.isArray(raw) ? raw.filter((t) => typeof t === "number" && t > cutoff) : [];
+  }
+
+  function recordGeneration() {
+    const recent = getRecentGenerations();
+    recent.push(Date.now());
+    localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(recent));
+  }
+
+  function remainingGenerations() {
+    return Math.max(0, RATE_LIMIT_MAX - getRecentGenerations().length);
+  }
+
+  function refreshQuotaNote() {
+    const remaining = remainingGenerations();
+    const quotaNote = document.getElementById("quota-note");
+    const rateLimitMsg = document.getElementById("rate-limit-msg");
+    const submitBtn = document.getElementById("submit-btn");
+
+    if (remaining <= 0) {
+      rateLimitMsg.classList.add("visible");
+      quotaNote.textContent = "";
+      submitBtn.disabled = true;
+    } else {
+      rateLimitMsg.classList.remove("visible");
+      quotaNote.textContent = remaining + " of " + RATE_LIMIT_MAX + " dossiers remaining today (this browser).";
+      submitBtn.disabled = false;
+    }
+  }
+
+  // ---------- Form population ----------
+
+  function populateSelects() {
+    const countrySelect = document.getElementById("country");
+    COUNTRIES.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c.name;
+      opt.textContent = c.name;
+      countrySelect.appendChild(opt);
+    });
+
+    const marketingSelect = document.getElementById("marketing");
+    Object.keys(MARKETING_STYLES).forEach((key) => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = key;
+      marketingSelect.appendChild(opt);
+    });
+
+    const distributionSelect = document.getElementById("distribution");
+    Object.keys(DISTRIBUTION_CHANNELS).forEach((key) => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = key;
+      distributionSelect.appendChild(opt);
+    });
+  }
+
+  function currentCountry() {
+    const name = document.getElementById("country").value;
+    return COUNTRIES.find((c) => c.name === name) || COUNTRIES[1];
+  }
+
+  function updateCurrencyDisplay() {
+    const c = currentCountry();
+    document.getElementById("price-prefix").textContent = c.symbol;
+    document.getElementById("currency-note").textContent = "Prices shown in " + c.label + ".";
+  }
+
+  function updateMarketingNote() {
+    const val = document.getElementById("marketing").value;
+    document.getElementById("marketing-note").textContent = MARKETING_STYLES[val] || "";
+  }
+
+  function updateDistributionNote() {
+    const val = document.getElementById("distribution").value;
+    document.getElementById("distribution-note").textContent = DISTRIBUTION_CHANNELS[val] || "";
+  }
+
+  // ---------- Loading state ----------
+
+  let loadingInterval = null;
+
+  function startLoading() {
+    document.getElementById("form-section").classList.add("hidden");
+    document.getElementById("results").classList.add("hidden");
+    document.getElementById("error-section").classList.add("hidden");
+    document.getElementById("loading").classList.remove("hidden");
+
+    let idx = 0;
+    document.getElementById("loading-text").textContent = LOADING_MESSAGES[0];
+    loadingInterval = setInterval(() => {
+      idx = (idx + 1) % LOADING_MESSAGES.length;
+      document.getElementById("loading-text").textContent = LOADING_MESSAGES[idx];
+    }, 3000);
+  }
+
+  function stopLoading() {
+    if (loadingInterval) {
+      clearInterval(loadingInterval);
+      loadingInterval = null;
+    }
+    document.getElementById("loading").classList.add("hidden");
+  }
+
+  // ---------- Error state ----------
+
+  function showError(message, rawText) {
+    stopLoading();
+    document.getElementById("error-message").textContent = message;
+    const rawEl = document.getElementById("error-raw");
+    if (rawText) {
+      rawEl.textContent = rawText;
+      rawEl.classList.remove("hidden");
+    } else {
+      rawEl.classList.add("hidden");
+    }
+    document.getElementById("error-section").classList.remove("hidden");
+  }
+
+  // ---------- Rendering ----------
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = String(str == null ? "" : str);
+    return div.innerHTML;
+  }
+
+  function chipList(items) {
+    if (!Array.isArray(items) || items.length === 0) return "<p>No data returned.</p>";
+    return '<ul class="chip-list">' + items.map((i) => '<li class="chip">' + escapeHtml(i) + "</li>").join("") + "</ul>";
+  }
+
+  function bulletList(items) {
+    if (!Array.isArray(items) || items.length === 0) return "<p>No data returned.</p>";
+    return '<ul class="bullet-list">' + items.map((i) => "<li>" + escapeHtml(i) + "</li>").join("") + "</ul>";
+  }
+
+  function riskClass(label) {
+    const l = String(label || "").toUpperCase();
+    if (l.indexOf("LOW") !== -1) return "risk-low";
+    if (l.indexOf("MODERATE") !== -1) return "risk-moderate";
+    return "risk-high"; // covers HIGH RISK and VERY HIGH RISK
+  }
+
+  function renderResults(data, meta) {
+    stopLoading();
+
+    const c = meta.currencySymbol;
+    const html = `
+      <div class="case-summary">
+        Case File &middot; ${escapeHtml(meta.category)} &middot; ${escapeHtml(meta.country)} &middot;
+        ${escapeHtml(c)}${escapeHtml(meta.price)} &middot; ${escapeHtml(meta.distribution)}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit A</div>
+        <h3 class="exhibit-title">Risk Assessment</h3>
+        <div class="stamp ${riskClass(data.riskLabel)}">${escapeHtml(data.riskLabel || "UNKNOWN")}</div>
+        <div class="risk-score-num">Risk score: ${escapeHtml(data.riskScore != null ? data.riskScore : "—")} / 100</div>
+        ${bulletList(data.reasons)}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit B</div>
+        <h3 class="exhibit-title">Positioning</h3>
+        <p>${escapeHtml(data.positioning)}</p>
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit C</div>
+        <h3 class="exhibit-title">Competitive Set</h3>
+        ${chipList(data.competitors)}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit D</div>
+        <h3 class="exhibit-title">Suggested Retailers</h3>
+        ${chipList(data.retailers)}
+        ${data.retailerNote ? '<p class="retailer-note">' + escapeHtml(data.retailerNote) + "</p>" : ""}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit E</div>
+        <h3 class="exhibit-title">Suggested Channels</h3>
+        ${bulletList(data.channels)}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit F</div>
+        <h3 class="exhibit-title">Content Strategy</h3>
+        ${bulletList(data.contentStrategy)}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit G</div>
+        <h3 class="exhibit-title">Suggested Creators</h3>
+        ${bulletList(data.creators)}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit H</div>
+        <h3 class="exhibit-title">Estimated CAC</h3>
+        <div class="cac-figure">${escapeHtml(data.cacCurrency || "")} ${escapeHtml(data.cacLow != null ? data.cacLow : "—")}&ndash;${escapeHtml(data.cacHigh != null ? data.cacHigh : "—")}</div>
+        ${data.cacNote ? '<p class="cac-note">' + escapeHtml(data.cacNote) + "</p>" : ""}
+      </div>
+
+      <div class="exhibit">
+        <div class="exhibit-label">Exhibit I</div>
+        <h3 class="exhibit-title">Common Mistakes to Avoid</h3>
+        ${bulletList(data.commonMistakes)}
+        ${Array.isArray(data.sources) && data.sources.length ? '<div class="sources-line">Sources referenced: ' + data.sources.map(escapeHtml).join(", ") + "</div>" : ""}
+      </div>
+
+      <button class="continue-btn" id="continue-btn">Continue to Launch Planner &rarr;</button>
+      <button class="refile-btn" id="refile-btn">File Another Dossier</button>
+    `;
+
+    const results = document.getElementById("results");
+    results.innerHTML = html;
+    results.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    document.getElementById("refile-btn").addEventListener("click", () => {
+      results.classList.add("hidden");
+      document.getElementById("form-section").classList.remove("hidden");
+      refreshQuotaNote();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("continue-btn").addEventListener("click", () => {
+      window.location.href = buildLaunchPlannerUrl(data, meta);
+    });
+  }
+
+  const LAUNCH_PLANNER_URL = "https://launch-planner-two.vercel.app/";
+
+  function buildLaunchPlannerUrl(data, meta) {
+    const params = new URLSearchParams();
+    if (meta.country) params.set("country", meta.country);
+    if (meta.category) params.set("category", meta.category);
+    if (meta.price) params.set("price", meta.price);
+    if (meta.currency) params.set("currency", meta.currency);
+    if (meta.marketingStyle) params.set("marketingStyle", meta.marketingStyle);
+    if (meta.distribution) params.set("distribution", meta.distribution);
+    if (data.cacLow != null) params.set("cacLow", data.cacLow);
+    if (data.cacHigh != null) params.set("cacHigh", data.cacHigh);
+    return LAUNCH_PLANNER_URL + "?" + params.toString();
+  }
+
+  // ---------- Submit flow ----------
+
+  async function handleSubmit(evt) {
+    evt.preventDefault();
+
+    if (remainingGenerations() <= 0) {
+      refreshQuotaNote();
+      return;
+    }
+
+    const country = document.getElementById("country").value;
+    const category = document.getElementById("category").value;
+    const price = document.getElementById("price").value;
+    const marketing = document.getElementById("marketing").value;
+    const distribution = document.getElementById("distribution").value;
+    const c = currentCountry();
+
+    if (!price || Number(price) <= 0) {
+      document.getElementById("price").focus();
+      return;
+    }
+
+    startLoading();
+    recordGeneration();
+
+    try {
+      const resp = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          country: country,
+          category: category,
+          price: price,
+          currency: c.currency,
+          marketing: marketing,
+          distribution: distribution
+        })
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        showError(
+          data.error || "The server returned an unexpected error.",
+          data.rawText || data.details || ""
+        );
+        return;
+      }
+
+      renderResults(data, {
+        country: country,
+        category: category,
+        price: price,
+        currency: c.currency,
+        currencySymbol: c.symbol,
+        marketingStyle: marketing,
+        distribution: distribution
+      });
+    } catch (err) {
+      showError("Could not reach the server. Check your connection and try again.", err && err.message ? err.message : "");
+    }
+  }
+
+  // ---------- Init ----------
+
+  document.addEventListener("DOMContentLoaded", () => {
+    populateSelects();
+    updateCurrencyDisplay();
+    updateMarketingNote();
+    updateDistributionNote();
+    refreshQuotaNote();
+
+    document.getElementById("country").addEventListener("change", updateCurrencyDisplay);
+    document.getElementById("marketing").addEventListener("change", updateMarketingNote);
+    document.getElementById("distribution").addEventListener("change", updateDistributionNote);
+    document.getElementById("dossier-form").addEventListener("submit", handleSubmit);
+
+    document.getElementById("error-retry-btn").addEventListener("click", () => {
+      document.getElementById("error-section").classList.add("hidden");
+      document.getElementById("form-section").classList.remove("hidden");
+      refreshQuotaNote();
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
