@@ -447,6 +447,8 @@
 
   .continue-btn:hover { background: #232f3d; }
 
+  .continue-btn + .continue-btn { margin-top: 10px; }
+
   .hidden { display: none !important; }
 
   footer {
@@ -825,6 +827,7 @@
         ${Array.isArray(data.sources) && data.sources.length ? '<div class="sources-line">Sources referenced: ' + data.sources.map(escapeHtml).join(", ") + "</div>" : ""}
       </div>
 
+      <button class="continue-btn" id="finder-btn">Find your launch window first &rarr;</button>
       <button class="continue-btn" id="continue-btn">Continue to Launch Planner &rarr;</button>
       <button class="refile-btn" id="refile-btn">File Another Dossier</button>
     `;
@@ -841,14 +844,29 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
+    document.getElementById("finder-btn").addEventListener("click", () => {
+      window.location.href = buildRetailMomentFinderUrl(data, meta);
+    });
+
     document.getElementById("continue-btn").addEventListener("click", () => {
       window.location.href = buildLaunchPlannerUrl(data, meta);
     });
   }
 
   const LAUNCH_PLANNER_URL = "https://launch-planner-two.vercel.app/";
+  const RETAIL_MOMENT_FINDER_URL = "https://retail-moment-finder.vercel.app/";
 
   function buildLaunchPlannerUrl(data, meta) {
+    return LAUNCH_PLANNER_URL + "?" + buildCarriedParams(data, meta).toString();
+  }
+
+  function buildRetailMomentFinderUrl(data, meta) {
+    return RETAIL_MOMENT_FINDER_URL + "?" + buildCarriedParams(data, meta).toString();
+  }
+
+  // Same eight params for both tools — keep the names in sync with Launch
+  // Planner and Retail Moment Finder.
+  function buildCarriedParams(data, meta) {
     const params = new URLSearchParams();
     if (meta.country) params.set("country", meta.country);
     if (meta.category) params.set("category", meta.category);
@@ -858,7 +876,7 @@
     if (meta.distribution) params.set("distribution", meta.distribution);
     if (data.cacLow != null) params.set("cacLow", data.cacLow);
     if (data.cacHigh != null) params.set("cacHigh", data.cacHigh);
-    return LAUNCH_PLANNER_URL + "?" + params.toString();
+    return params;
   }
 
   // ---------- Submit flow ----------
