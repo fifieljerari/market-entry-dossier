@@ -501,6 +501,46 @@
   .save-status { font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; color: var(--stamp-green); text-align: center; margin-bottom: 14px; }
   .save-status.is-problem { color: var(--stamp-red); }
 
+  /* ---------- Compare ---------- */
+
+  .compare-picker { margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--paper-line); }
+  .compare-picker h4 { font-size: 1rem; margin: 0 0 6px; }
+  .compare-picker .saved-privacy { margin-top: 0; }
+  .compare-selects { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+  .compare-selects label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .compare-selects select { width: 100%; }
+  .compare-same { font-size: 0.82rem; color: var(--stamp-red); margin-top: 6px; }
+
+  .cmp-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .cmp-head { border: 1px solid var(--paper-line); padding: 12px 14px; background: var(--paper); }
+  .cmp-side { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--brass-deep); }
+  .cmp-title { font-weight: 600; font-size: 0.92rem; margin: 4px 0; overflow-wrap: anywhere; }
+  .cmp-date { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+  .cmp-head .stamp { font-size: 0.8rem; padding: 4px 10px; margin: 10px 0 4px; }
+  .cmp-score { font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; }
+  .cmp-gap { font-family: 'IBM Plex Mono', monospace; font-size: 0.95rem; margin: 0 0 14px; }
+  .cmp-warning { border: 2px solid var(--stamp-red); padding: 12px 14px; margin: 0 0 14px; font-size: 0.9rem; }
+  .cmp-warning strong { color: var(--stamp-red); }
+  .cmp-summary { border-left: 4px solid var(--brass-deep); background: var(--paper); padding: 10px 14px; margin: 0 0 18px; font-size: 0.92rem; }
+  .cmp-label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .cmp-inputs { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 8px; }
+  .cmp-inputs th, .cmp-inputs td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px dashed var(--paper-line); vertical-align: top; }
+  .cmp-inputs th { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .cmp-row { border-bottom: 1px dashed var(--paper-line); padding: 12px 8px; }
+  .cmp-row.is-biggest { background: #f6ead2; border-left: 4px solid var(--stamp-amber); }
+  .cmp-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .cmp-row-name { font-weight: 600; }
+  .cmp-weight { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+  .cmp-tag { font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 1px; text-transform: uppercase; border: 1px solid var(--stamp-amber); color: #7a5410; padding: 1px 6px; margin-left: 6px; }
+  .cmp-cells { display: grid; grid-template-columns: 1fr 1fr 5.5em; gap: 12px; margin-top: 8px; }
+  .cmp-cell .num, .cmp-delta { font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; white-space: nowrap; }
+  .cmp-cell .factor-evidence { font-size: 0.8rem; color: var(--muted); }
+  .cmp-delta { text-align: right; font-weight: 600; }
+  .cmp-delta .cmp-label { text-align: right; }
+  .cmp-total .cmp-row-name { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; }
+  .cmp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .cmp-actions .refile-btn { margin-top: 0; }
+
   .sample-banner {
     border: 1px dashed var(--stamp-amber);
     background: var(--paper);
@@ -596,6 +636,14 @@
     .factor-table .unit { display: inline; color: var(--muted); }
     .factor-table td.factor-main { grid-column: 1 / -1; }
     .band-scale { grid-template-columns: repeat(2, 1fr); }
+    .compare-selects { grid-template-columns: 1fr; }
+    .cmp-heads { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cmp-head { padding: 10px; }
+    .cmp-head .stamp { font-size: 0.66rem; padding: 3px 6px; }
+    .cmp-cells { grid-template-columns: 1fr 1fr 4.2em; gap: 8px; }
+    .cmp-cell .rating-pips { display: none; }
+    .cmp-cell .num { white-space: normal; }
+    .cmp-actions { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -669,6 +717,7 @@
       </div>
       <p class="saved-privacy">Every dossier you generate is saved in this browser only (nothing is sent anywhere). Opening one makes no new research call and doesn't use the daily limit. Clearing your browser data deletes them.</p>
       <div id="saved-list-wrap"></div>
+      <div class="compare-picker" id="compare-picker"></div>
     </div>
   </section>
 
@@ -686,6 +735,8 @@
 
   <section id="results" class="hidden"></section>
 
+  <section id="compare" class="hidden"></section>
+
 </main>
 
 <footer>
@@ -697,6 +748,7 @@ import { FACTORS, BANDS, SCALE_TEXT, RATING_MAX } from "/lib/scoring.js";
 import { buildDossierResponse } from "/lib/dossier.js";
 import { openStorage, loadSaved, saveEntry, deleteEntry, getEntry, makeEntry, exportPayload, downloadJson, saveProblemText } from "/lib/savedResults.js";
 import { APP_VERSION } from "/lib/version.js";
+import { compareDossiers, dossierTitle, defaultPair } from "/lib/compare.js";
 
 (function () {
   "use strict";
@@ -1156,6 +1208,7 @@ import { APP_VERSION } from "/lib/version.js";
     const exportAll = document.getElementById("export-all-btn");
     const { status, entries } = loadSaved(storage, SAVED_OPTS);
     exportAll.classList.toggle("hidden", entries.length < 2);
+    renderComparePicker(status, entries);
 
     if (status === "unavailable") {
       wrap.innerHTML = '<p class="saved-empty">This browser isn\'t allowing the page to store data (private mode or blocked storage), so results can\'t be saved here.</p>';
@@ -1212,6 +1265,140 @@ import { APP_VERSION } from "/lib/version.js";
   function openSaved(entry) {
     document.getElementById("form-section").classList.add("hidden");
     renderResults(entry.result, metaFromInputs(entry.inputs || {}, { savedEntry: entry }));
+  }
+
+  // ---------- Compare two saved dossiers ----------
+  // Uses saved results only: no fetch, no daily-limit use. The arithmetic and
+  // the "what changed" line come from lib/compare.js, not from the model.
+
+  function renderComparePicker(status, entries) {
+    const box = document.getElementById("compare-picker");
+    if (status === "unavailable") { box.innerHTML = ""; return; }
+    const intro = '<h4>Compare two dossiers</h4>';
+    if (entries.length < 2) {
+      box.innerHTML = intro + '<p class="saved-empty">Compare needs at least two saved dossiers. You have ' +
+        (entries.length === 0 ? "none yet" : "one") + '. File ' + (entries.length === 0 ? "two dossiers" : "another dossier") +
+        ' (for example the same product in a second country, or at a different price) and each is saved here automatically. ' +
+        'Comparing uses only these saved results: no new research and no daily limit used.</p>';
+      return;
+    }
+    const pair = defaultPair(entries);
+    const options = (selected) => entries.map((e) =>
+      `<option value="${escapeHtml(e.id)}"${e.id === selected ? " selected" : ""}>${escapeHtml(dossierTitle(e))} (${escapeHtml(formatDate(e.savedAt))}, risk ${escapeHtml(e.result && e.result.riskScore != null ? e.result.riskScore : "?")})</option>`
+    ).join("");
+    box.innerHTML = intro +
+      '<p class="saved-privacy">Pick any two. Comparing uses only these saved results: no new research and no daily limit used.</p>' +
+      '<div class="compare-selects">' +
+        '<div><label for="cmp-a">Dossier A</label><select id="cmp-a">' + options(pair.a) + '</select></div>' +
+        '<div><label for="cmp-b">Dossier B</label><select id="cmp-b">' + options(pair.b) + '</select></div>' +
+        '<button type="button" class="mini-btn" id="cmp-go">Compare</button>' +
+      '</div><div class="compare-same hidden" id="cmp-same">Pick two different dossiers.</div>';
+    document.getElementById("cmp-go").addEventListener("click", () => {
+      const a = getEntry(storage, document.getElementById("cmp-a").value, SAVED_OPTS);
+      const b = getEntry(storage, document.getElementById("cmp-b").value, SAVED_OPTS);
+      const same = !a || !b || a.id === b.id;
+      document.getElementById("cmp-same").classList.toggle("hidden", !same);
+      if (!same) showCompare(a, b);
+    });
+  }
+
+  function cmpHead(side, entry) {
+    const r = entry.result || {};
+    return `<div class="cmp-head">
+      <div class="cmp-side">Dossier ${side}</div>
+      <div class="cmp-title">${escapeHtml(dossierTitle(entry))}</div>
+      <div class="cmp-date">${escapeHtml((entry.inputs && entry.inputs.marketing) || "")} &middot; saved ${escapeHtml(formatDate(entry.savedAt))}</div>
+      <div class="stamp ${riskClass(r.riskLabel)}">${escapeHtml(r.riskLabel || "UNKNOWN")}</div>
+      <div class="cmp-score">${escapeHtml(r.riskScore != null ? r.riskScore : "—")} / 100</div>
+    </div>`;
+  }
+
+  function cmpCell(side) {
+    if (!side) return '<div class="cmp-cell"><span class="num">—</span></div>';
+    return `<div class="cmp-cell">
+      <div class="num">${pips(side.rating)}${escapeHtml(side.rating)}/${RATING_MAX} &middot; +${escapeHtml(side.points)} pts</div>
+      <div class="factor-evidence">${escapeHtml(side.evidence)}</div>
+    </div>`;
+  }
+
+  function signedText(n, unit) {
+    if (n == null) return "—";
+    if (n === 0) return "0" + unit;
+    return (n > 0 ? "+" : "−") + Math.abs(n) + unit;
+  }
+
+  function showCompare(a, b) {
+    const c = compareDossiers(a, b);
+    const rows = c.rows.map((r) => {
+      const wa = r.a && r.a.weight, wb = r.b && r.b.weight;
+      const weight = wa != null && wb != null && wa !== wb ? `weight ${wa}% / ${wb}%` : `weight ${wa != null ? wa : wb}%`;
+      const delta = c.comparable ? signedText(r.pointsDiff, " pts") : signedText(r.ratingDiff, " rating");
+      return `<div class="cmp-row${r.biggest ? " is-biggest" : ""}">
+        <div class="cmp-row-head">
+          <span><span class="cmp-row-name">${escapeHtml(r.label)}</span>${r.biggest ? '<span class="cmp-tag">Biggest difference</span>' : ""}</span>
+          <span class="cmp-weight">${escapeHtml(weight)}</span>
+        </div>
+        <div class="cmp-cells">
+          <div><span class="cmp-label">A</span>${cmpCell(r.a)}</div>
+          <div><span class="cmp-label">B</span>${cmpCell(r.b)}</div>
+          <div class="cmp-delta"><span class="cmp-label">B − A</span>${escapeHtml(delta)}</div>
+        </div>
+      </div>`;
+    }).join("");
+
+    const total = `<div class="cmp-row cmp-total">
+        <div class="cmp-cells">
+          <div><span class="cmp-label">A</span><span class="cmp-row-name">Score ${escapeHtml(c.scoreA != null ? c.scoreA : "—")}</span></div>
+          <div><span class="cmp-label">B</span><span class="cmp-row-name">Score ${escapeHtml(c.scoreB != null ? c.scoreB : "—")}</span></div>
+          <div class="cmp-delta"><span class="cmp-label">Gap</span>${escapeHtml(c.comparable ? signedText(c.gap, "") : "not shown")}</div>
+        </div>
+      </div>`;
+
+    const inputs = c.inputDiffs.length
+      ? `<table class="cmp-inputs"><thead><tr><th>Input</th><th>A</th><th>B</th></tr></thead><tbody>${c.inputDiffs.map((d) =>
+          `<tr><td>${escapeHtml(d.label)}</td><td>${escapeHtml(d.a)}</td><td>${escapeHtml(d.b)}</td></tr>`).join("")}</tbody></table>`
+      : '<p class="saved-empty">Both dossiers were filed with the same inputs, so any difference comes from the research itself (the model rated the factors differently on a different run).</p>';
+
+    const html = `
+      <div class="sample-banner"><strong>Comparison of two saved dossiers.</strong> Built from this browser's saved results: no new research was run and the daily limit wasn't used.</div>
+      <div class="exhibit">
+        <div class="exhibit-label">Comparison</div>
+        <h3 class="exhibit-title">Risk, side by side</h3>
+        <div class="cmp-heads">${cmpHead("A", a)}${cmpHead("B", b)}</div>
+        ${c.comparable
+          ? `<p class="cmp-gap">Score gap (B − A): <strong>${escapeHtml(signedText(c.gap, ""))}</strong> points on the 0&ndash;100 scale.</p>`
+          : `<div class="cmp-warning" role="alert"><strong>These scores can't be compared directly.</strong> ${c.problems.map(escapeHtml).join(" ")} The ratings are shown side by side below, but no score gap or points difference is given, because it would mislead.</div>`}
+        <div class="cmp-summary"><span class="cmp-label">What changed &middot; worked out by the app from the two saved dossiers</span>${escapeHtml(c.summary)}</div>
+        ${c.promptVersionDiffers ? '<p class="risk-disclaimer">The two were generated with different prompt versions, so the model was asked slightly different questions.</p>' : ""}
+        <h4 class="reasons-heading">Inputs that differ</h4>
+        ${inputs}
+        <h4 class="reasons-heading" style="margin-top:18px;">Factor by factor</h4>
+        <p class="risk-disclaimer">Ratings and evidence lines are the model's, as saved. Weights, points and the gap are the app's arithmetic.${c.comparable ? " Highlighted rows moved the score most." : ""}</p>
+        ${rows}
+        ${total}
+      </div>
+      <div class="cmp-actions">
+        <button class="refile-btn" id="cmp-open-a">Open Dossier A</button>
+        <button class="refile-btn" id="cmp-open-b">Open Dossier B</button>
+      </div>
+      <button class="refile-btn" id="cmp-back">Back to the Form</button>`;
+
+    document.getElementById("form-section").classList.add("hidden");
+    document.getElementById("results").classList.add("hidden");
+    const box = document.getElementById("compare");
+    box.innerHTML = html;
+    box.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const leave = () => box.classList.add("hidden");
+    document.getElementById("cmp-open-a").addEventListener("click", () => { leave(); openSaved(a); });
+    document.getElementById("cmp-open-b").addEventListener("click", () => { leave(); openSaved(b); });
+    document.getElementById("cmp-back").addEventListener("click", () => {
+      leave();
+      document.getElementById("form-section").classList.remove("hidden");
+      renderSavedList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   }
 
   // ---------- Offline sample (?sample=1) ----------

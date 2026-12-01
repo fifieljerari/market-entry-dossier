@@ -78,6 +78,33 @@ make room. The storage code is in `lib/savedResults.js` (shared with
 Campaign Analyser) and is unit-tested with a fake full storage and a fake
 blocked one.
 
+## Compare two dossiers
+
+Under "My saved results", **Compare two dossiers** lets the visitor pick
+any two saved dossiers (Dossier A and Dossier B) and see them side by
+side. It uses saved results only: no API call, and it doesn't count
+against the daily limit. With fewer than two saved dossiers it explains
+how to get there instead.
+
+The comparison shows:
+- each dossier's inputs, date, band and score, and the **score gap**
+  (B − A) on the 0–100 scale;
+- **what changed**: one line written by code (`lib/compare.js`), not by
+  the model, from the numbers, e.g. "Dossier B's risk score is 11 points
+  higher (48 → 59, MODERATE → HIGH), mostly from Competition (rating 4 →
+  5, +6.3 pts) and Distribution / retail access (rating 3 → 4, +5 pts).
+  Same inputs both times.";
+- which inputs differ (country, category, price, marketing style,
+  channel);
+- every factor side by side: rating, weight, weighted points, the
+  model's evidence line, and the points difference. The (up to) two
+  factors that moved the score most are highlighted (ties included).
+
+If the two were scored under different scoring rules or weights, the page
+shows a warning instead of a gap or points differences, because the two
+numbers wouldn't be on the same scale. The ratings are still shown side by
+side. The rules are unit-tested in `tests/compare.test.js`.
+
 ---
 
 ## Limitations
@@ -97,6 +124,10 @@ blocked one.
   saving.** Server-side storage was evaluated and deferred (Dossier-only
   Upstash option documented; the Analyser must stay browser-only under
   Google's grounding terms).
+- **A score gap can come from the model, not the market.** Two dossiers
+  with the same inputs can score differently because the model rated a
+  factor differently on another run. Compare says when the inputs were
+  identical, so the gap can be read that way.
 - **The 5-per-day limit is a soft cap** stored in the visitor's browser.
 
 ---
@@ -196,6 +227,8 @@ this folder, run `claude`, and just describe changes in plain English.
   answer and adds the computed score
 - `lib/savedResults.js` — saving, listing, deleting and exporting results
   in the visitor's browser
+- `lib/compare.js` — the side-by-side comparison of two saved dossiers
+  and its "what changed" line (pure code, no model)
 - `lib/version.js` — the app version stored with each saved result
 - `tests/` — unit tests (`npm test`) and a hand-written offline sample
 - `.env.example` — template for your key (copy to `.env.local`, never
