@@ -57,6 +57,29 @@ code, with no API call.
 
 ---
 
+## Saved results (this browser only)
+
+Every successful dossier is saved automatically in the visitor's own
+browser (`localStorage`), with:
+- the inputs (country, category, price, currency, marketing style, channel)
+- the full result, including the factor ratings and computed score
+- the sources, the time it was saved, the model name, the prompt version
+  and the app version
+
+"My saved results" sits under the form. Each saved dossier can be
+**opened** (no API call, and it doesn't count against the 5-per-day
+limit), **exported** as a JSON file, or **deleted**. "Export all" appears
+when there are two or more.
+
+Nothing is sent to a server. If the browser blocks storage (private mode)
+or its storage is full, the dossier is still shown, with a line saying it
+wasn't saved and why. Older results are never deleted automatically to
+make room. The storage code is in `lib/savedResults.js` (shared with
+Campaign Analyser) and is unit-tested with a fake full storage and a fake
+blocked one.
+
+---
+
 ## Limitations
 
 - **The score is directional.** The arithmetic is fixed, but each factor
@@ -67,7 +90,9 @@ code, with no API call.
   visible and editable in `lib/scoring.js`.
 - **Sources are not yet verifiable.** "Sources referenced" are names the
   model writes, not links captured from the search results.
-- **Results are not saved.** Each dossier is shown once and lost on reload.
+- **Saved results live in one browser.** They don't sync between devices
+  and are lost if the visitor clears their browser data; export them to
+  keep a copy. Results generated before version 1.1.0 weren't saved.
 - **The 5-per-day limit is a soft cap** stored in the visitor's browser.
 
 ---
@@ -165,6 +190,9 @@ this folder, run `claude`, and just describe changes in plain English.
   function that turns ratings into a score (used by both server and page)
 - `lib/dossier.js` — the prompt and the code that checks the model's
   answer and adds the computed score
+- `lib/savedResults.js` — saving, listing, deleting and exporting results
+  in the visitor's browser
+- `lib/version.js` — the app version stored with each saved result
 - `tests/` — unit tests (`npm test`) and a hand-written offline sample
 - `.env.example` — template for your key (copy to `.env.local`, never
   share the real one)

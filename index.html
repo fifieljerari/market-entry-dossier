@@ -479,6 +479,28 @@
   .band-scale .risk-high { border-color: var(--stamp-red); }
   .band-scale .risk-very-high { border-color: #6a2219; }
 
+  /* ---------- Saved results ---------- */
+
+  .saved-block { margin-top: 32px; padding-top: 22px; border-top: 1px dashed var(--paper-line); }
+  .saved-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .saved-head h3 { font-size: 1.1rem; }
+  .saved-privacy { font-size: 0.8rem; color: var(--muted); margin: 6px 0 12px; }
+  .saved-list { list-style: none; margin: 0; padding: 0; }
+  .saved-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--paper-line); flex-wrap: wrap; }
+  .saved-title { font-weight: 600; font-size: 0.92rem; }
+  .saved-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+  .saved-actions { display: flex; gap: 6px; }
+  .mini-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.8px; text-transform: uppercase;
+    background: transparent; border: 1px solid var(--ink); color: var(--ink); padding: 6px 10px; border-radius: 2px; cursor: pointer; min-height: 32px;
+  }
+  .mini-btn:hover { background: var(--ink); color: var(--paper); }
+  .mini-btn.danger { border-color: var(--stamp-red); color: var(--stamp-red); }
+  .mini-btn.danger:hover { background: var(--stamp-red); color: var(--paper); }
+  .saved-empty { font-size: 0.88rem; color: var(--muted); font-style: italic; }
+  .save-status { font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; color: var(--stamp-green); text-align: center; margin-bottom: 14px; }
+  .save-status.is-problem { color: var(--stamp-red); }
+
   .sample-banner {
     border: 1px dashed var(--stamp-amber);
     background: var(--paper);
@@ -639,6 +661,15 @@
       <div class="rate-limit-msg" id="rate-limit-msg">You've hit today's limit for this demo &mdash; come back tomorrow!</div>
       <div class="quota-note" id="quota-note"></div>
     </form>
+
+    <div class="saved-block" id="saved-block">
+      <div class="saved-head">
+        <h3>My saved results</h3>
+        <button type="button" class="mini-btn hidden" id="export-all-btn">Export all (JSON)</button>
+      </div>
+      <p class="saved-privacy">Every dossier you generate is saved in this browser only (nothing is sent anywhere). Opening one makes no new research call and doesn't use the daily limit. Clearing your browser data deletes them.</p>
+      <div id="saved-list-wrap"></div>
+    </div>
   </section>
 
   <section id="loading" class="hidden">
@@ -664,6 +695,8 @@
 <script type="module">
 import { FACTORS, BANDS, SCALE_TEXT, RATING_MAX } from "/lib/scoring.js";
 import { buildDossierResponse } from "/lib/dossier.js";
+import { openStorage, loadSaved, saveEntry, deleteEntry, getEntry, makeEntry, exportPayload, downloadJson, saveProblemText } from "/lib/savedResults.js";
+import { APP_VERSION } from "/lib/version.js";
 
 (function () {
   "use strict";
@@ -920,6 +953,8 @@ import { buildDossierResponse } from "/lib/dossier.js";
 
     const c = meta.currencySymbol;
     const html = `
+      ${meta.savedEntry ? '<div class="sample-banner"><strong>Saved result.</strong> Generated ' + escapeHtml(formatDate(meta.savedEntry.savedAt)) + ' and opened from this browser. No new research was run and the daily limit wasn\'t used. Model: ' + escapeHtml(meta.savedEntry.model || "unknown") + ' &middot; prompt version: ' + escapeHtml(meta.savedEntry.promptVersion || "before versioning") + '.</div>' : ""}
+      ${meta.saveStatus ? '<div class="save-status' + (meta.saveStatus.ok ? "" : " is-problem") + '">' + escapeHtml(meta.saveStatus.ok ? "Saved to this browser. Find it under \u201cMy saved results\u201d on the form." : saveProblemText(meta.saveStatus.reason)) + "</div>" : ""}
       ${meta.sample ? '<div class="sample-banner"><strong>Offline sample.</strong> Hand-written placeholder data in the new answer format, scored by the app. No API call was made and no quota was used.</div>' : ""}
       <div class="case-summary">
         Case File &middot; ${escapeHtml(meta.category)} &middot; ${escapeHtml(meta.country)} &middot;
@@ -1003,6 +1038,7 @@ import { buildDossierResponse } from "/lib/dossier.js";
       results.classList.add("hidden");
       document.getElementById("form-section").classList.remove("hidden");
       refreshQuotaNote();
+      renderSavedList();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
@@ -1082,18 +1118,100 @@ import { buildDossierResponse } from "/lib/dossier.js";
         return;
       }
 
-      renderResults(data, {
-        country: country,
-        category: category,
-        price: price,
-        currency: c.currency,
-        currencySymbol: c.symbol,
-        marketingStyle: marketing,
-        distribution: distribution
-      });
+      const inputs = { country, category, price, currency: c.currency, marketing, distribution };
+      const saveStatus = saveEntry(storage, makeEntry({
+        app: "market-entry-dossier",
+        appVersion: APP_VERSION,
+        model: data.meta && data.meta.model,
+        promptVersion: data.meta && data.meta.promptVersion,
+        inputs,
+        result: data,
+        sources: data.sources
+      }), SAVED_OPTS);
+
+      renderResults(data, metaFromInputs(inputs, { saveStatus }));
     } catch (err) {
       showError("Could not reach the server. Check your connection and try again.", err && err.message ? err.message : "");
     }
+  }
+
+  // ---------- Saved results (this browser only) ----------
+
+  const SAVED_KEY = "med_saved_results_v1";
+  const SAVED_OPTS = { key: SAVED_KEY };
+  const storage = openStorage();
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function savedTitle(e) {
+    const i = e.inputs || {};
+    return [i.category, i.country, (i.currency || "") + " " + (i.price || ""), i.distribution].filter(Boolean).join(" · ");
+  }
+
+  function renderSavedList() {
+    const wrap = document.getElementById("saved-list-wrap");
+    const exportAll = document.getElementById("export-all-btn");
+    const { status, entries } = loadSaved(storage, SAVED_OPTS);
+    exportAll.classList.toggle("hidden", entries.length < 2);
+
+    if (status === "unavailable") {
+      wrap.innerHTML = '<p class="saved-empty">This browser isn\'t allowing the page to store data (private mode or blocked storage), so results can\'t be saved here.</p>';
+      return;
+    }
+    let html = status === "corrupt" ? '<p class="saved-empty">Some saved data couldn\'t be read and was skipped.</p>' : "";
+    if (entries.length === 0) {
+      wrap.innerHTML = html + '<p class="saved-empty">No saved dossiers yet. Each one you generate will appear here.</p>';
+      return;
+    }
+    html += '<ul class="saved-list">' + entries.map((e) => {
+      const r = e.result || {};
+      const score = r.riskScore != null ? r.riskScore + "/100 " + (r.riskLabel || "") : "no score";
+      return `<li class="saved-item">
+        <div>
+          <div class="saved-title">${escapeHtml(savedTitle(e))}</div>
+          <div class="saved-meta">${escapeHtml(formatDate(e.savedAt))} &middot; ${escapeHtml(score)}</div>
+        </div>
+        <div class="saved-actions">
+          <button type="button" class="mini-btn" data-act="open" data-id="${escapeHtml(e.id)}">Open</button>
+          <button type="button" class="mini-btn" data-act="export" data-id="${escapeHtml(e.id)}">Export</button>
+          <button type="button" class="mini-btn danger" data-act="delete" data-id="${escapeHtml(e.id)}">Delete</button>
+        </div>
+      </li>`;
+    }).join("") + "</ul>";
+    wrap.innerHTML = html;
+  }
+
+  function handleSavedClick(evt) {
+    const btn = evt.target.closest("button[data-act]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-id");
+    const entry = getEntry(storage, id, SAVED_OPTS);
+    if (!entry) { renderSavedList(); return; }
+    const act = btn.getAttribute("data-act");
+    if (act === "open") openSaved(entry);
+    if (act === "export") downloadJson(exportPayload([entry], { app: "market-entry-dossier" }));
+    if (act === "delete" && window.confirm("Delete this saved dossier from this browser? This can't be undone (export it first if you want a copy).")) {
+      const r = deleteEntry(storage, id, SAVED_OPTS);
+      if (!r.ok) window.alert("Couldn't delete: the browser refused to update its storage.");
+      renderSavedList();
+    }
+  }
+
+  function metaFromInputs(i, extra) {
+    const c = COUNTRIES.find((x) => x.name === i.country) || { symbol: (i.currency || "") + " " };
+    return Object.assign({
+      country: i.country, category: i.category, price: i.price, currency: i.currency,
+      currencySymbol: c.symbol, marketingStyle: i.marketing, distribution: i.distribution
+    }, extra);
+  }
+
+  // Opens a saved dossier: no fetch, no daily-limit use.
+  function openSaved(entry) {
+    document.getElementById("form-section").classList.add("hidden");
+    renderResults(entry.result, metaFromInputs(entry.inputs || {}, { savedEntry: entry }));
   }
 
   // ---------- Offline sample (?sample=1) ----------
@@ -1123,6 +1241,12 @@ import { buildDossierResponse } from "/lib/dossier.js";
     document.getElementById("marketing").addEventListener("change", updateMarketingNote);
     document.getElementById("distribution").addEventListener("change", updateDistributionNote);
     document.getElementById("dossier-form").addEventListener("submit", handleSubmit);
+    document.getElementById("saved-list-wrap").addEventListener("click", handleSavedClick);
+    document.getElementById("export-all-btn").addEventListener("click", () => {
+      const { entries } = loadSaved(storage, SAVED_OPTS);
+      if (entries.length) downloadJson(exportPayload(entries, { app: "market-entry-dossier" }));
+    });
+    renderSavedList();
 
     document.getElementById("error-retry-btn").addEventListener("click", () => {
       document.getElementById("error-section").classList.add("hidden");
