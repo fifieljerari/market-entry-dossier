@@ -1,0 +1,24 @@
+{
+  "_note": "HAND-WRITTEN offline fixture in the new answer format. Not a real model response; facts are placeholders for testing only.",
+  "riskFactors": {
+    "regulation": { "rating": 2, "evidence": "Cosmetic SPF needs UK Responsible Person and SPF testing, but no pre-market approval." },
+    "competition": { "rating": 4, "evidence": "Pharmacy SPF shelf is dominated by long-established sun-care and derma brands." },
+    "distribution": { "rating": 3, "evidence": "Two national pharmacy chains control most of the channel and list new brands selectively." },
+    "cac": { "rating": 3, "evidence": "Estimated CAC is close to the price of one unit, so repeat purchase is needed." },
+    "priceFit": { "rating": 2, "evidence": "Price sits in the upper-mass band shoppers expect for clinical pharmacy SPF." }
+  },
+  "reasons": ["Crowded pharmacy SPF shelf", "Selective listings at the two main chains"],
+  "positioning": "A clinical, dermatologist-led daily SPF priced at the top of pharmacy mass.",
+  "competitors": ["Brand A", "Brand B", "Brand C", "Brand D", "Brand E"],
+  "retailers": ["Retailer A", "Retailer B", "Retailer C", "Retailer D"],
+  "retailerNote": "Placeholder note on the state of the channel.",
+  "channels": ["Pharmacist education", "Derm-creator seeding", "Search ads"],
+  "contentStrategy": ["Ingredient explainers", "Wear tests", "Derm Q&A"],
+  "creators": ["Dermatologists", "Skincare educators", "Outdoor-lifestyle creators"],
+  "cacLow": 18,
+  "cacHigh": 30,
+  "cacCurrency": "GBP",
+  "cacNote": "Placeholder caveat.",
+  "commonMistakes": ["Launching outside SPF season", "Under-budgeting for listing fees", "Over-claiming"],
+  "sources": ["Placeholder source"]
+}

@@ -379,12 +379,112 @@
   .stamp.risk-low { border-color: var(--stamp-green); color: var(--stamp-green); }
   .stamp.risk-moderate { border-color: var(--stamp-amber); color: var(--stamp-amber); }
   .stamp.risk-high { border-color: var(--stamp-red); color: var(--stamp-red); }
+  .stamp.risk-very-high { border-color: #6a2219; color: #6a2219; border-style: double; border-width: 5px; }
 
   .risk-score-num {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.85rem;
     color: var(--muted);
     margin-bottom: 16px;
+  }
+
+  /* ---------- Risk breakdown ---------- */
+
+  .risk-disclaimer {
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-style: italic;
+    margin: 0 0 16px !important;
+  }
+
+  .factor-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 14px;
+    font-size: 0.9rem;
+  }
+
+  .factor-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    text-align: left;
+    padding: 0 8px 6px 0;
+    border-bottom: 1px solid var(--paper-line);
+  }
+
+  .factor-table td {
+    padding: 10px 8px 10px 0;
+    border-bottom: 1px dashed var(--paper-line);
+    vertical-align: top;
+  }
+
+  .factor-table .num { font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
+  .factor-name { font-weight: 600; }
+  .factor-table .unit { display: none; }
+  .factor-evidence { color: var(--text); font-size: 0.86rem; margin-top: 3px; }
+  .factor-evidence-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 6px;
+  }
+
+  .rating-pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
+  .rating-pips i { width: 9px; height: 9px; border: 1px solid var(--ink); border-radius: 50%; display: inline-block; }
+  .rating-pips i.on { background: var(--ink); }
+
+  .reasons-heading {
+    margin: 0 0 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .score-legend {
+    margin: 4px 0 18px;
+    border: 1px dashed var(--paper-line);
+    background: var(--paper);
+    padding: 10px 14px;
+    font-size: 0.87rem;
+  }
+
+  .score-legend summary {
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--brass-deep);
+  }
+
+  .score-legend p, .score-legend ul { margin: 10px 0 0; }
+  .score-legend ul { padding-left: 18px; }
+  .score-legend li { margin-bottom: 4px; }
+
+  .band-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 10px; }
+  .band-scale div { border-top: 4px solid var(--muted); padding-top: 4px; font-size: 0.78rem; }
+  .band-scale div.is-current { font-weight: 700; }
+  .band-scale .b-range { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--muted); display: block; }
+  .band-scale .risk-low { border-color: var(--stamp-green); }
+  .band-scale .risk-moderate { border-color: var(--stamp-amber); }
+  .band-scale .risk-high { border-color: var(--stamp-red); }
+  .band-scale .risk-very-high { border-color: #6a2219; }
+
+  .sample-banner {
+    border: 1px dashed var(--stamp-amber);
+    background: var(--paper);
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    font-size: 0.86rem;
   }
 
   .cac-figure {
@@ -468,6 +568,12 @@
     button.submit, .refile-btn, .continue-btn { min-height: 48px; }
     .cac-figure { font-size: clamp(1.6rem, 8vw, 2.4rem); }
     .exhibit { padding: 22px 18px; }
+    .factor-table thead { display: none; }
+    .factor-table tr { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; border-bottom: 1px dashed var(--paper-line); padding: 10px 0; }
+    .factor-table td { border: none; padding: 0; }
+    .factor-table .unit { display: inline; color: var(--muted); }
+    .factor-table td.factor-main { grid-column: 1 / -1; }
+    .band-scale { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 </head>
@@ -555,7 +661,10 @@
   Market Entry Dossier is a portfolio demo. Research is AI-generated and should be verified before use in an actual go-to-market decision.
 </footer>
 
-<script>
+<script type="module">
+import { FACTORS, BANDS, SCALE_TEXT, RATING_MAX } from "/lib/scoring.js";
+import { buildDossierResponse } from "/lib/dossier.js";
+
 (function () {
   "use strict";
 
@@ -753,9 +862,57 @@
 
   function riskClass(label) {
     const l = String(label || "").toUpperCase();
+    if (l.indexOf("VERY HIGH") !== -1) return "risk-very-high";
     if (l.indexOf("LOW") !== -1) return "risk-low";
     if (l.indexOf("MODERATE") !== -1) return "risk-moderate";
-    return "risk-high"; // covers HIGH RISK and VERY HIGH RISK
+    return "risk-high";
+  }
+
+  function pips(rating) {
+    let out = '<span class="rating-pips" aria-hidden="true">';
+    for (let i = 1; i <= RATING_MAX; i++) out += '<i class="' + (i <= rating ? "on" : "") + '"></i>';
+    return out + "</span>";
+  }
+
+  // Per-factor breakdown. Ratings and evidence lines are the model's; the
+  // weights, points and total come from lib/scoring.js.
+  function factorTable(risk) {
+    if (!risk || !Array.isArray(risk.factors)) return "";
+    const rows = risk.factors.map((f) => `
+      <tr>
+        <td class="factor-main">
+          <div class="factor-name">${escapeHtml(f.label)}</div>
+          <div class="factor-evidence"><span class="factor-evidence-label">Evidence</span>${escapeHtml(f.evidence)}</div>
+        </td>
+        <td class="num">${pips(f.rating)}${escapeHtml(f.rating)}/${RATING_MAX}</td>
+        <td class="num">${escapeHtml(f.weight)}%<span class="unit"> weight</span></td>
+        <td class="num">+${escapeHtml(f.points)}<span class="unit"> pts</span></td>
+      </tr>`).join("");
+    return `
+      <table class="factor-table">
+        <thead><tr><th>Factor</th><th>Rating</th><th>Weight</th><th>Points</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  function scoreLegend(currentBand) {
+    const bands = BANDS.map((b) => `
+      <div class="${riskClass(b.label)}${b.label === currentBand ? " is-current" : ""}">
+        ${escapeHtml(b.label.replace(" RISK", ""))}
+        <span class="b-range">${b.min}&ndash;${b.max}</span>
+      </div>`).join("");
+    const bandMeanings = BANDS.map((b) => `<li><strong>${b.min}&ndash;${b.max} ${escapeHtml(b.label)}:</strong> ${escapeHtml(b.meaning)}</li>`).join("");
+    const factors = FACTORS.map((f) => `<li><strong>${escapeHtml(f.label)} (${f.weight}%):</strong> ${escapeHtml(f.question)}</li>`).join("");
+    return `
+      <details class="score-legend">
+        <summary>How to read this score</summary>
+        <div class="band-scale">${bands}</div>
+        <p>${escapeHtml(SCALE_TEXT.zero)} ${escapeHtml(SCALE_TEXT.hundred)} ${escapeHtml(SCALE_TEXT.formula)}</p>
+        <ul>${bandMeanings}</ul>
+        <p><strong>The five factors</strong>, each rated 1 (lowest risk) to 5 (highest risk) by the model with one evidence line:</p>
+        <ul>${factors}</ul>
+        <p>The model only gives the five ratings. The app applies the fixed weights and adds them up, so the same ratings always give the same score. Points are rounded for display.</p>
+      </details>`;
   }
 
   function renderResults(data, meta) {
@@ -763,6 +920,7 @@
 
     const c = meta.currencySymbol;
     const html = `
+      ${meta.sample ? '<div class="sample-banner"><strong>Offline sample.</strong> Hand-written placeholder data in the new answer format, scored by the app. No API call was made and no quota was used.</div>' : ""}
       <div class="case-summary">
         Case File &middot; ${escapeHtml(meta.category)} &middot; ${escapeHtml(meta.country)} &middot;
         ${escapeHtml(c)}${escapeHtml(meta.price)} &middot; ${escapeHtml(meta.distribution)}
@@ -772,7 +930,11 @@
         <div class="exhibit-label">Exhibit A</div>
         <h3 class="exhibit-title">Risk Assessment</h3>
         <div class="stamp ${riskClass(data.riskLabel)}">${escapeHtml(data.riskLabel || "UNKNOWN")}</div>
-        <div class="risk-score-num">Risk score: ${escapeHtml(data.riskScore != null ? data.riskScore : "—")} / 100</div>
+        <div class="risk-score-num">Risk score: ${escapeHtml(data.riskScore != null ? data.riskScore : "—")} / 100 &middot; 0 = lowest risk, 100 = highest</div>
+        <p class="risk-disclaimer">A directional estimate, not verified data: the factor ratings are the model's judgement from a short web search. The score is computed from them by fixed rules.</p>
+        ${factorTable(data.risk)}
+        ${scoreLegend(data.riskLabel)}
+        <h4 class="reasons-heading">Main reasons</h4>
         ${bulletList(data.reasons)}
       </div>
 
@@ -934,9 +1096,23 @@
     }
   }
 
+  // ---------- Offline sample (?sample=1) ----------
+  // Renders a hand-written fixture through the same scoring code as a live
+  // answer, for checking the layout without calling the API.
+
+  async function showSample() {
+    document.getElementById("form-section").classList.add("hidden");
+    const resp = await fetch("/tests/fixtures/sample-model-answer.json");
+    const data = buildDossierResponse(await resp.text(), { model: "offline-sample" });
+    renderResults(data, {
+      country: "United Kingdom", category: "SPF / Sun Care", price: "24", currency: "GBP", currencySymbol: "£",
+      marketingStyle: "Clinical / Dermatological", distribution: "Pharmacy / Drugstore", sample: true
+    });
+  }
+
   // ---------- Init ----------
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function init() {
     populateSelects();
     updateCurrencyDisplay();
     updateMarketingNote();
@@ -953,7 +1129,13 @@
       document.getElementById("form-section").classList.remove("hidden");
       refreshQuotaNote();
     });
-  });
+
+    if (new URLSearchParams(location.search).get("sample") === "1") showSample();
+  }
+
+  // Module scripts run after parsing, so the DOM is usually ready already.
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
 </script>
 
