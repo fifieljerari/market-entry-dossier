@@ -101,3 +101,14 @@ test("prompt asks for every factor and no longer asks for a score", () => {
   assert.ok(!SYSTEM_PROMPT.includes('"riskScore"'));
   assert.ok(!SYSTEM_PROMPT.includes('"riskLabel"'));
 });
+
+test("saved live answer (2026-12-01, UK SPF pharmacy) has the new shape and a reproducible score", () => {
+  const live = JSON.parse(readFileSync(new URL("./fixtures/live/2026-12-01-uk-spf-pharmacy.json", import.meta.url), "utf8"));
+  assert.equal(live.riskFactors, undefined);
+  assert.deepEqual(live.risk.factors.map((f) => f.key), FACTORS.map((f) => f.key));
+  const ratings = Object.fromEntries(live.risk.factors.map((f) => [f.key, { rating: f.rating, evidence: f.evidence }]));
+  const again = computeRisk(ratings);
+  assert.equal(again.score, live.risk.score);
+  assert.equal(again.band, live.riskLabel);
+  assert.equal(live.riskScore, live.risk.score);
+});
