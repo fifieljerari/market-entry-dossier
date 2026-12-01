@@ -93,6 +93,10 @@ blocked one.
 - **Saved results live in one browser.** They don't sync between devices
   and are lost if the visitor clears their browser data; export them to
   keep a copy. Results generated before version 1.1.0 weren't saved.
+- **Results are saved only in the visitor's browser; no cross-device
+  saving.** Server-side storage was evaluated and deferred (Dossier-only
+  Upstash option documented; the Analyser must stay browser-only under
+  Google's grounding terms).
 - **The 5-per-day limit is a soft cap** stored in the visitor's browser.
 
 ---
