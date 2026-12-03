@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { extractSearchSources, linkItems, normalizeUrl, noSourcesText } from "../lib/sources.js";
-import { buildDossierResponse } from "../lib/dossier.js";
+import { buildDossierResponse, answerText as joinAnswer } from "../lib/dossier.js";
 
 const blocks = JSON.parse(readFileSync(new URL("./fixtures/sample-search-blocks.json", import.meta.url), "utf8")).content;
 const answerText = readFileSync(new URL("./fixtures/sample-model-answer.json", import.meta.url), "utf8");
@@ -110,4 +110,23 @@ test("older answers with plain names still work, and short names aren't matched 
   assert.deepEqual(linkItems(["Lloyds (online)"], [{ n: 1, url: "https://e.com", title: "Lloyds closes stores", quotes: [] }]), [
     { name: "Lloyds (online)", source: 1, basis: "named in the page title" },
   ]);
+});
+
+test("an answer split into cited pieces is joined back exactly, so its JSON still parses", () => {
+  // The way the API splits text around a citation: preamble, then the JSON
+  // cut in the middle of a string, the cited part in its own block.
+  const cut1 = answerText.indexOf("Brand C");
+  const cut2 = cut1 + "Brand C".length;
+  const split = [
+    ...blocks,
+    { type: "text", text: "I now have current data. Assembling the dossier.\n" },
+    { type: "text", text: answerText.slice(0, cut1) },
+    { type: "text", text: answerText.slice(cut1, cut2), citations: [{ type: "web_search_result_location", url: "https://example.org/sun-care-shelf-report", title: "x", cited_text: "Brand C" }] },
+    { type: "text", text: answerText.slice(cut2) },
+  ];
+  const joined = joinAnswer(split);
+  assert.doesNotThrow(() => buildDossierResponse(joined, { model: "t", content: split }));
+  // Joining with line breaks (the old behaviour) breaks a JSON string.
+  const old = split.filter((b) => b.type === "text").map((b) => b.text).join("\n");
+  assert.throws(() => JSON.parse(old.slice(old.indexOf("{"), old.lastIndexOf("}") + 1)));
 });

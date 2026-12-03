@@ -1,22 +1,14 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { SYSTEM_PROMPT, buildUserPrompt, buildDossierResponse } from "../lib/dossier.js";
+import { SYSTEM_PROMPT, buildUserPrompt, buildDossierResponse, answerText } from "../lib/dossier.js";
 
 const MODEL = "claude-sonnet-4-6";
-const MAX_TOKENS = 1800;
+const MAX_TOKENS = 2500; // room for the per-name source URLs (billed only for tokens used)
 const MAX_ATTEMPTS = 2; // 1 initial call + 1 retry on bad JSON or invalid factor ratings — retries cost money
 
 let client;
 function getClient() {
   if (!client) client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   return client;
-}
-
-function extractText(message) {
-  return (message.content || [])
-    .filter((block) => block.type === "text")
-    .map((block) => block.text)
-    .join("\n")
-    .trim();
 }
 
 async function callClaude(fields) {
@@ -44,11 +36,13 @@ export default async function handler(req, res) {
   }
 
   let lastRawText = "";
+  let lastStopReason = null;
 
   try {
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const message = await callClaude({ country, category, price, currency, marketing, distribution });
-      lastRawText = extractText(message);
+      lastRawText = answerText(message.content);
+      lastStopReason = message.stop_reason || null;
 
       try {
         const dossier = buildDossierResponse(lastRawText, { model: MODEL, content: message.content });
@@ -58,7 +52,10 @@ export default async function handler(req, res) {
         if (attempt === MAX_ATTEMPTS) {
           return res.status(502).json({
             error: "The model did not return a usable dossier (valid JSON with all five factor ratings), even after a retry.",
-            rawText: lastRawText.slice(0, 500),
+            // Start and end of the answer, and why the model stopped
+            // ("max_tokens" means the answer was cut off).
+            rawText: lastRawText.slice(0, 500) + (lastRawText.length > 1000 ? "\n[…]\n" + lastRawText.slice(-500) : lastRawText.length > 500 ? lastRawText.slice(500) : ""),
+            stopReason: lastStopReason,
           });
         }
         // otherwise fall through and retry once
