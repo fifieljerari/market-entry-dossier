@@ -130,3 +130,15 @@ test("an answer split into cited pieces is joined back exactly, so its JSON stil
   const old = split.filter((b) => b.type === "text").map((b) => b.text).join("\n");
   assert.throws(() => JSON.parse(old.slice(old.indexOf("{"), old.lastIndexOf("}") + 1)));
 });
+
+test("saved live answer (2026-12-03): every link points at a real, numbered search result", () => {
+  const live = JSON.parse(readFileSync(new URL("./fixtures/live/2026-12-03-uk-spf-pharmacy-sources.json", import.meta.url), "utf8"));
+  const ns = new Set(live.sources.map((s) => s.n));
+  assert.ok(live.sources.length > 0);
+  assert.ok(live.sources.every((s) => /^https?:\/\//.test(s.url)));
+  for (const i of [...live.competitors, ...live.retailers]) {
+    if (i.source === null) assert.equal(i.basis, null);
+    else assert.ok(ns.has(i.source), i.name);
+  }
+  assert.equal(live.meta.sourcesVersion, "2026-12-03");
+});
