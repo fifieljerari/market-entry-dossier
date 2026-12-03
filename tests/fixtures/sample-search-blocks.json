@@ -1,0 +1,93 @@
+{
+  "_note": "HAND-WRITTEN offline fixture: the search blocks of one API response, in the shape the Messages API returns them (server_tool_use, web_search_tool_result, cited text). Not a real response: titles and example.com/.org/.net URLs are placeholders, and encrypted_content is fake. The final answer text is added from sample-model-answer.json.",
+  "content": [
+    {
+      "type": "text",
+      "text": "I'll check current brands and retailers.",
+      "citations": null
+    },
+    {
+      "type": "server_tool_use",
+      "id": "srvtoolu_sample1",
+      "name": "web_search",
+      "input": {
+        "query": "UK pharmacy SPF brands 2026"
+      }
+    },
+    {
+      "type": "web_search_tool_result",
+      "tool_use_id": "srvtoolu_sample1",
+      "content": [
+        {
+          "type": "web_search_result",
+          "url": "https://example.com/uk-pharmacy-spf-brands",
+          "title": "Placeholder: Brand A and Brand B lead UK pharmacy SPF",
+          "encrypted_content": "FAKE",
+          "page_age": "March 3, 2026"
+        },
+        {
+          "type": "web_search_result",
+          "url": "https://example.org/sun-care-shelf-report",
+          "title": "Placeholder: UK sun-care shelf report",
+          "encrypted_content": "FAKE",
+          "page_age": null
+        },
+        {
+          "type": "web_search_result",
+          "url": "https://www.example.net/retail/retailer-a-beauty",
+          "title": "Placeholder: Retailer A expands its beauty range",
+          "encrypted_content": "FAKE",
+          "page_age": "January 12, 2026"
+        },
+        {
+          "type": "web_search_result",
+          "url": "https://www.example.com/uk-pharmacy-spf-brands/",
+          "title": "Placeholder: duplicate of the first result",
+          "encrypted_content": "FAKE",
+          "page_age": null
+        }
+      ]
+    },
+    {
+      "type": "server_tool_use",
+      "id": "srvtoolu_sample2",
+      "name": "web_search",
+      "input": {
+        "query": "UK pharmacy chains new brand listings"
+      }
+    },
+    {
+      "type": "web_search_tool_result",
+      "tool_use_id": "srvtoolu_sample2",
+      "content": [
+        {
+          "type": "web_search_result",
+          "url": "https://example.com/retail/listings#how-it-works",
+          "title": "Placeholder: how Retailer B lists new brands",
+          "encrypted_content": "FAKE",
+          "page_age": "October 1, 2026"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The shelf is crowded.",
+      "citations": [
+        {
+          "type": "web_search_result_location",
+          "url": "https://example.org/sun-care-shelf-report",
+          "title": "Placeholder: UK sun-care shelf report",
+          "encrypted_index": "FAKE",
+          "cited_text": "Brand C and Brand D are also stocked across both national pharmacy chains."
+        },
+        {
+          "type": "web_search_result_location",
+          "url": "https://not-a-result.example/page",
+          "title": "Not returned by the search",
+          "encrypted_index": "FAKE",
+          "cited_text": "Should be ignored."
+        }
+      ]
+    }
+  ]
+}

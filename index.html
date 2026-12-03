@@ -541,6 +541,22 @@
   .cmp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
   .cmp-actions .refile-btn { margin-top: 0; }
 
+  /* ---------- Sources ---------- */
+
+  .src-ref { font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; text-decoration: none; margin-left: 2px; }
+  .src-ref:hover { text-decoration: underline; }
+  .chip.is-unlinked { border-style: dashed; }
+  .no-src { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); margin-left: 4px; }
+  .src-note { font-size: 0.82rem; color: var(--muted); font-style: italic; margin-top: 10px; }
+  .src-none { font-size: 0.9rem; }
+  .source-list { margin: 8px 0 0; padding-left: 22px; }
+  .source-list li { margin-bottom: 10px; overflow-wrap: anywhere; }
+  .src-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+  .src-quote { margin: 4px 0 0; padding-left: 10px; border-left: 2px solid var(--paper-line); font-size: 0.84rem; font-style: italic; }
+  .src-linked { margin-top: 4px; font-size: 0.82rem; }
+  .src-basis { color: var(--muted); font-size: 0.76rem; }
+  .search-queries { margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; color: var(--muted); }
+
   .sample-banner {
     border: 1px dashed var(--stamp-amber);
     background: var(--paper);
@@ -749,6 +765,7 @@ import { buildDossierResponse } from "/lib/dossier.js";
 import { openStorage, loadSaved, saveEntry, deleteEntry, getEntry, makeEntry, exportPayload, downloadJson, saveProblemText } from "/lib/savedResults.js";
 import { APP_VERSION } from "/lib/version.js";
 import { compareDossiers, dossierTitle, defaultPair } from "/lib/compare.js";
+import { noSourcesText } from "/lib/sources.js";
 
 (function () {
   "use strict";
@@ -935,14 +952,74 @@ import { compareDossiers, dossierTitle, defaultPair } from "/lib/compare.js";
     return div.innerHTML;
   }
 
-  function chipList(items) {
-    if (!Array.isArray(items) || items.length === 0) return "<p>No data returned.</p>";
-    return '<ul class="chip-list">' + items.map((i) => '<li class="chip">' + escapeHtml(i) + "</li>").join("") + "</ul>";
-  }
-
   function bulletList(items) {
     if (!Array.isArray(items) || items.length === 0) return "<p>No data returned.</p>";
     return '<ul class="bullet-list">' + items.map((i) => "<li>" + escapeHtml(i) + "</li>").join("") + "</ul>";
+  }
+
+  // ---------- Sources (from the web search results only) ----------
+
+  function safeHref(url) {
+    return /^https?:\/\//i.test(String(url || "")) ? escapeHtml(url) : null;
+  }
+
+  // Answers made before sources were verifiable have no sourcesVersion.
+  function hasVerifiedSources(data) {
+    return !!(data && data.meta && data.meta.sourcesVersion);
+  }
+
+  // Competitors or retailers as chips, each with a numbered link to the
+  // search result it is tied to (see lib/sources.js for how).
+  function linkedChips(items, sources) {
+    if (!Array.isArray(items) || items.length === 0) return "<p>No data returned.</p>";
+    const byN = new Map((sources || []).map((s) => [s.n, s]));
+    return '<ul class="chip-list">' + items.map((i) => {
+      if (typeof i === "string") return '<li class="chip">' + escapeHtml(i) + "</li>";
+      const s = i.source != null ? byN.get(i.source) : null;
+      const href = s && safeHref(s.url);
+      if (!href) return '<li class="chip is-unlinked">' + escapeHtml(i.name) + ' <span class="no-src">no source</span></li>';
+      return '<li class="chip">' + escapeHtml(i.name) +
+        ' <a class="src-ref" href="' + href + '" target="_blank" rel="noopener noreferrer" title="Source ' + s.n + ": " + escapeHtml(s.title) + " (" + escapeHtml(i.basis) + ')">[' + s.n + "]</a></li>";
+    }).join("") + "</ul>";
+  }
+
+  function linkNote(items, data) {
+    if (!hasVerifiedSources(data) || !Array.isArray(items) || !items.length) return "";
+    const linked = items.filter((i) => i && i.source != null).length;
+    if (!Array.isArray(data.sources) || !data.sources.length) return "";
+    return '<p class="src-note">' + linked + " of " + items.length + " linked to a web search result (the number is the source below). " +
+      (linked < items.length ? "Names marked “no source” weren't found in any result: they come from the model's own knowledge and haven't been checked. " : "") +
+      "The Sources list below says why each name is linked.</p>";
+  }
+
+  function sourcesExhibit(data) {
+    if (!hasVerifiedSources(data)) {
+      // Saved before this version: the model's own source names, as they were.
+      if (!Array.isArray(data.sources) || !data.sources.length) return "";
+      return '<div class="sources-line">Sources named by the model (not links, and not checked; this dossier was saved before sources were taken from the search results): ' +
+        data.sources.map((x) => escapeHtml(typeof x === "string" ? x : x.title || "")).join(", ") + "</div>";
+    }
+    const searches = Array.isArray(data.searches) ? data.searches : [];
+    const queries = searches.filter((q) => q.query).map((q) => escapeHtml(q.query));
+    const searched = queries.length ? '<div class="search-queries">Searched: ' + queries.join(" &middot; ") + "</div>" : "";
+    if (!Array.isArray(data.sources) || !data.sources.length) {
+      return '<div class="exhibit"><div class="exhibit-label">Exhibit J</div><h3 class="exhibit-title">Sources</h3>' +
+        '<p class="src-none">' + escapeHtml(noSourcesText(searches)) + "</p>" + searched + "</div>";
+    }
+    const tied = [...(data.competitors || []), ...(data.retailers || [])].filter((i) => i && i.source != null);
+    const items = data.sources.map((s) => {
+      const href = safeHref(s.url);
+      const mine = tied.filter((i) => i.source === s.n);
+      const linkedHere = mine.length
+        ? '<div class="src-linked">Linked here: ' + mine.map((i) => escapeHtml(i.name) + " <span class=\"src-basis\">(" + escapeHtml(i.basis) + (i.basis === "model's link" ? "; the app couldn't confirm the name" : "") + ")</span>").join(", ") + "</div>"
+        : "";
+      const quotes = (s.quotes || []).map((q) => '<blockquote class="src-quote">“' + escapeHtml(q) + "”</blockquote>").join("");
+      return '<li><a href="' + href + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.title) + "</a>" +
+        '<div class="src-meta">' + escapeHtml(s.domain) + (s.pageAge ? " &middot; updated " + escapeHtml(s.pageAge) : "") + "</div>" + quotes + linkedHere + "</li>";
+    }).join("");
+    return '<div class="exhibit"><div class="exhibit-label">Exhibit J</div><h3 class="exhibit-title">Sources</h3>' +
+      '<p class="src-note">Pages returned by the web search for this dossier, taken from the search results in the API response, not from links the model wrote. Quotes are the excerpts the model cited.</p>' +
+      '<ol class="source-list">' + items + "</ol>" + searched + "</div>";
   }
 
   function riskClass(label) {
@@ -1007,7 +1084,7 @@ import { compareDossiers, dossierTitle, defaultPair } from "/lib/compare.js";
     const html = `
       ${meta.savedEntry ? '<div class="sample-banner"><strong>Saved result.</strong> Generated ' + escapeHtml(formatDate(meta.savedEntry.savedAt)) + ' and opened from this browser. No new research was run and the daily limit wasn\'t used. Model: ' + escapeHtml(meta.savedEntry.model || "unknown") + ' &middot; prompt version: ' + escapeHtml(meta.savedEntry.promptVersion || "before versioning") + '.</div>' : ""}
       ${meta.saveStatus ? '<div class="save-status' + (meta.saveStatus.ok ? "" : " is-problem") + '">' + escapeHtml(meta.saveStatus.ok ? "Saved to this browser. Find it under \u201cMy saved results\u201d on the form." : saveProblemText(meta.saveStatus.reason)) + "</div>" : ""}
-      ${meta.sample ? '<div class="sample-banner"><strong>Offline sample.</strong> Hand-written placeholder data in the new answer format, scored by the app. No API call was made and no quota was used.</div>' : ""}
+      ${meta.sample ? '<div class="sample-banner"><strong>Offline sample.</strong> Hand-written placeholder data and placeholder example.com search results, in the live answer format, scored and linked by the app. No API call was made and no quota was used.</div>' : ""}
       <div class="case-summary">
         Case File &middot; ${escapeHtml(meta.category)} &middot; ${escapeHtml(meta.country)} &middot;
         ${escapeHtml(c)}${escapeHtml(meta.price)} &middot; ${escapeHtml(meta.distribution)}
@@ -1034,13 +1111,15 @@ import { compareDossiers, dossierTitle, defaultPair } from "/lib/compare.js";
       <div class="exhibit">
         <div class="exhibit-label">Exhibit C</div>
         <h3 class="exhibit-title">Competitive Set</h3>
-        ${chipList(data.competitors)}
+        ${linkedChips(data.competitors, data.sources)}
+        ${linkNote(data.competitors, data)}
       </div>
 
       <div class="exhibit">
         <div class="exhibit-label">Exhibit D</div>
         <h3 class="exhibit-title">Suggested Retailers</h3>
-        ${chipList(data.retailers)}
+        ${linkedChips(data.retailers, data.sources)}
+        ${linkNote(data.retailers, data)}
         ${data.retailerNote ? '<p class="retailer-note">' + escapeHtml(data.retailerNote) + "</p>" : ""}
       </div>
 
@@ -1073,8 +1152,10 @@ import { compareDossiers, dossierTitle, defaultPair } from "/lib/compare.js";
         <div class="exhibit-label">Exhibit I</div>
         <h3 class="exhibit-title">Common Mistakes to Avoid</h3>
         ${bulletList(data.commonMistakes)}
-        ${Array.isArray(data.sources) && data.sources.length ? '<div class="sources-line">Sources referenced: ' + data.sources.map(escapeHtml).join(", ") + "</div>" : ""}
+        ${hasVerifiedSources(data) ? "" : sourcesExhibit(data)}
       </div>
+
+      ${hasVerifiedSources(data) ? sourcesExhibit(data) : ""}
 
       <button class="continue-btn" id="analyser-btn">See how similar campaigns performed &rarr;</button>
       <button class="continue-btn" id="continue-btn">Continue to Launch Planner &rarr;</button>
@@ -1407,8 +1488,9 @@ import { compareDossiers, dossierTitle, defaultPair } from "/lib/compare.js";
 
   async function showSample() {
     document.getElementById("form-section").classList.add("hidden");
-    const resp = await fetch("/tests/fixtures/sample-model-answer.json");
-    const data = buildDossierResponse(await resp.text(), { model: "offline-sample" });
+    const answer = await (await fetch("/tests/fixtures/sample-model-answer.json")).text();
+    const blocks = (await (await fetch("/tests/fixtures/sample-search-blocks.json")).json()).content;
+    const data = buildDossierResponse(answer, { model: "offline-sample", content: [...blocks, { type: "text", text: answer }] });
     renderResults(data, {
       country: "United Kingdom", category: "SPF / Sun Care", price: "24", currency: "GBP", currencySymbol: "£",
       marketingStyle: "Clinical / Dermatological", distribution: "Pharmacy / Drugstore", sample: true

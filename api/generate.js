@@ -51,7 +51,7 @@ export default async function handler(req, res) {
       lastRawText = extractText(message);
 
       try {
-        const dossier = buildDossierResponse(lastRawText, { model: MODEL });
+        const dossier = buildDossierResponse(lastRawText, { model: MODEL, content: message.content });
         res.setHeader("X-Claude-Attempts", String(attempt));
         return res.status(200).json(dossier);
       } catch (parseErr) {

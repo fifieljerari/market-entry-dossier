@@ -107,6 +107,33 @@ side. The rules are unit-tested in `tests/compare.test.js`.
 
 ---
 
+## Sources you can check
+
+Every dossier ends with a **Sources** exhibit: numbered links to the pages
+the web search actually returned, with the page title, the website, the
+page date when the search gives one, and any short quote the model cited.
+These come straight from the search results in the API response; links
+or source names the model writes itself are never shown.
+
+Each competitor and retailer carries the number of the source it is tied
+to, and the Sources list says why:
+
+- **named in the quoted text** or **named in the page title**: the app
+  found the name there itself.
+- **model's link**: the model said the name came from that page, and the
+  page really was in the search results, but the app can't read the page
+  to confirm the name is on it.
+- **no source**: no search result names it. The name comes from the
+  model's own knowledge and hasn't been checked.
+
+If the search failed or returned nothing usable, the exhibit says so
+(and gives the error code) instead of showing an empty list. Dossiers
+saved before version 1.3.0 show their old source names labelled "named by
+the model (not links, and not checked)". The rules are unit-tested in
+`tests/sources.test.js` with hand-written search results, no API calls.
+
+---
+
 ## Limitations
 
 - **The score is directional.** The arithmetic is fixed, but each factor
@@ -115,8 +142,11 @@ side. The rules are unit-tested in `tests/compare.test.js`.
   differently); the breakdown shows exactly which factor moved.
 - **Weights are a judgement call**, not derived from data. They're
   visible and editable in `lib/scoring.js`.
-- **Sources are not yet verifiable.** "Sources referenced" are names the
-  model writes, not links captured from the search results.
+- **A source link shows where a name was found, not that the claim is
+  true.** The app can only check the page title and the short quotes
+  Anthropic returns, not the full page, so a "model's link" is the model's
+  word that the page mentions the name. Rate factors and notes aren't tied
+  to individual sources.
 - **Saved results live in one browser.** They don't sync between devices
   and are lost if the visitor clears their browser data; export them to
   keep a copy. Results generated before version 1.1.0 weren't saved.
@@ -227,6 +257,8 @@ this folder, run `claude`, and just describe changes in plain English.
   answer and adds the computed score
 - `lib/savedResults.js` — saving, listing, deleting and exporting results
   in the visitor's browser
+- `lib/sources.js` — takes the sources from the web search results and
+  ties competitors and retailers to them (pure code, no model)
 - `lib/compare.js` — the side-by-side comparison of two saved dossiers
   and its "what changed" line (pure code, no model)
 - `lib/version.js` — the app version stored with each saved result

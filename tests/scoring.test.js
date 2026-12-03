@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { FACTORS, BANDS, bandFor, computeRisk, validateFactors } from "../lib/scoring.js";
 import { buildDossierResponse, SYSTEM_PROMPT, PROMPT_VERSION } from "../lib/dossier.js";
+import { SOURCES_VERSION } from "../lib/sources.js";
 
 const fixture = readFileSync(new URL("./fixtures/sample-model-answer.json", import.meta.url), "utf8");
 
@@ -86,7 +87,7 @@ test("response uses the code's score, never the model's", () => {
   assert.equal(out.riskLabel, "MODERATE RISK");
   assert.equal(out.risk.score, 48);
   assert.equal(out.riskFactors, undefined);
-  assert.deepEqual(out.meta, { model: "test-model", promptVersion: PROMPT_VERSION, scoringVersion: out.risk.scoringVersion });
+  assert.deepEqual(out.meta, { model: "test-model", promptVersion: PROMPT_VERSION, scoringVersion: out.risk.scoringVersion, sourcesVersion: SOURCES_VERSION });
 });
 
 test("response with missing factor ratings throws (so the server retries once)", () => {
